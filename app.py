@@ -15,10 +15,14 @@ METRICS_PATH = os.path.join(MODELS_DIR, "metrics.json")
 
 @st.cache_resource
 def load_artifacts():
-    """Load model, vectorizer, encoder once per session. Returns None if missing."""
-    for path in (MODEL_PATH, TFIDF_PATH, ENCODER_PATH):
-        if not os.path.exists(path):
-            return None
+    """Load model, vectorizer, encoder once per session.
+
+    Returns (model, tfidf, le) on success, None if any artifact file is
+    missing, or raises with a clear message if a file exists but fails to load.
+    """
+    missing = [p for p in (MODEL_PATH, TFIDF_PATH, ENCODER_PATH) if not os.path.exists(p)]
+    if missing:
+        return None
     model = joblib.load(MODEL_PATH)
     tfidf = joblib.load(TFIDF_PATH)
     le = joblib.load(ENCODER_PATH)
@@ -52,7 +56,15 @@ def main():
         "LinearSVC model trained on the Twitter entity sentiment dataset."
     )
 
-    artifacts = load_artifacts()
+    try:
+        artifacts = load_artifacts()
+    except Exception as exc:  # noqa: BLE001 - surface load errors to the UI
+        st.error(
+            "Failed to load the model artifacts. This is often a library "
+            f"version mismatch.\n\nDetails: {exc}"
+        )
+        st.stop()
+
     if artifacts is None:
         st.error("Model artifacts not found. Please run `python train.py` before predicting.")
         st.stop()

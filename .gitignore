@@ -9,9 +9,8 @@ venv/
 env/
 ENV/
 
-# Trained model artifacts (regenerate with `python train.py`)
-models/*.joblib
-models/metrics.json
+# Trained model artifacts are committed so the deployed app can load them
+# without retraining. Regenerate locally with `python train.py`.
 
 # Logs
 logs/*.log

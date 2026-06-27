@@ -3,7 +3,15 @@ from app import load_artifacts, predict_sentiment
 
 st.title("🔍 Sentiment Analysis")
 
-artifacts = load_artifacts()
+try:
+    artifacts = load_artifacts()
+except Exception as exc:  # noqa: BLE001 - surface load errors to the UI
+    st.error(
+        "Failed to load the model artifacts. This is often a library "
+        f"version mismatch.\n\nDetails: {exc}"
+    )
+    st.stop()
+
 if artifacts is None:
     st.error("Model artifacts not found. Please run `python train.py` first.")
 else:

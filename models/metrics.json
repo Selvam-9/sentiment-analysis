@@ -1,0 +1,7 @@
+{
+  "accuracy": 0.975,
+  "balanced_accuracy": 0.975149058735328,
+  "precision_weighted": 0.9750682869453503,
+  "recall_weighted": 0.975,
+  "f1_weighted": 0.9750163371288068
+}
